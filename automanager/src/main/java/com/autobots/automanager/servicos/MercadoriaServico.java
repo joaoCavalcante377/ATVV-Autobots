@@ -2,6 +2,7 @@ package com.autobots.automanager.servicos;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.autobots.automanager.entidades.*;
@@ -53,7 +54,7 @@ public class MercadoriaServico {
             throw Erros.invalido("A validade nao pode ser anterior a fabricacao");
         }
         mercadoria.setFornecedor(dados.getFornecedorId() == null ? null
-                : empresaServico.membro(mercadoria.getEmpresa().getId(), dados.getFornecedorId(), PerfilUsuario.FORNECEDOR, "Fornecedor"));
+                : empresaServico.membro(mercadoria.getEmpresa().getId(), dados.getFornecedorId(), Set.of(PerfilUsuario.FORNECEDOR), "Fornecedor"));
         mercadoria.setNome(dados.getNome().strip());
         mercadoria.setDescricao(Conversor.texto(dados.getDescricao()));
         mercadoria.setQuantidade(dados.getQuantidade());

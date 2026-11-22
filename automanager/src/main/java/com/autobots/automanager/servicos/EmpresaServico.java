@@ -2,6 +2,8 @@ package com.autobots.automanager.servicos;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.autobots.automanager.entidades.*;
@@ -90,15 +92,16 @@ public class EmpresaServico {
         repositorio.saveAndFlush(empresa);
     }
 
-    /** Garante que o usuario esta associado a empresa e possui o perfil esperado. */
+    /** Garante que o usuario esta associado a empresa e possui um dos perfis esperados. */
     @Transactional(readOnly = true)
-    public Usuario membro(long empresaId, long usuarioId, PerfilUsuario perfil, String papel) {
+    public Usuario membro(long empresaId, long usuarioId, Set<PerfilUsuario> perfis, String papel) {
         Usuario usuario = usuarios.findById(usuarioId).orElseThrow(() -> Erros.naoEncontrado(papel + " nao encontrado"));
         if (!repositorio.possuiUsuario(empresaId, usuarioId)) {
             throw Erros.invalido("O " + papel.toLowerCase() + " " + usuarioId + " nao esta associado a empresa " + empresaId);
         }
-        if (!usuario.getPerfis().contains(perfil)) {
-            throw Erros.invalido("O usuario " + usuarioId + " nao possui o perfil " + perfil);
+        if (usuario.getPerfis().stream().noneMatch(perfis::contains)) {
+            String nomes = perfis.stream().sorted().map(Enum::name).collect(Collectors.joining(" ou "));
+            throw Erros.invalido("O usuario " + usuarioId + " nao possui o perfil " + nomes);
         }
         return usuario;
     }

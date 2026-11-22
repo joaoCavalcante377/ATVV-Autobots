@@ -40,7 +40,7 @@ public class UsuarioRepresentacao implements RepresentationModelAssembler<Usuari
                     .andAffordance(afford(methodOn(VeiculoControle.class).criarVeiculo(id, null))));
             modelo.add(linkTo(methodOn(VendaControle.class).listar(null, id, null, null)).withRel("compras").expand());
         }
-        if (usuario.getPerfis().contains(PerfilUsuario.FUNCIONARIO)) {
+        if (usuario.getPerfis().stream().anyMatch(PerfilUsuario.VENDEM::contains)) {
             modelo.add(linkTo(methodOn(VendaControle.class).listar(null, null, id, null)).withRel("vendasRealizadas").expand());
         }
         if (usuario.getPerfis().contains(PerfilUsuario.FORNECEDOR)) {

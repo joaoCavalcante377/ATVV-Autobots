@@ -75,9 +75,10 @@ public class UsuarioServico {
         if (removidos.contains(PerfilUsuario.CLIENTE) && (vendas.existsByClienteId(id) || veiculos.existsByProprietarioId(id))) {
             throw Erros.conflito("O perfil CLIENTE esta em uso por vendas ou veiculos do usuario");
         }
-        if (removidos.contains(PerfilUsuario.FUNCIONARIO) && vendas.existsByFuncionarioId(id)) {
-            throw Erros.conflito("O perfil FUNCIONARIO esta em uso por vendas registradas pelo usuario");
+        if (dados.getPerfis().stream().noneMatch(PerfilUsuario.VENDEM::contains) && vendas.existsByFuncionarioId(id)) {
+            throw Erros.conflito("O usuario registrou vendas e precisa manter o perfil VENDEDOR ou GERENTE");
         }
+        if (removidos.contains(PerfilUsuario.ADMINISTRADOR)) exigirOutroAdministrador();
         if (removidos.contains(PerfilUsuario.FORNECEDOR) && mercadorias.existsByFornecedorId(id)) {
             throw Erros.conflito("O perfil FORNECEDOR esta em uso por mercadorias fornecidas pelo usuario");
         }
@@ -100,11 +101,19 @@ public class UsuarioServico {
         if (mercadorias.existsByFornecedorId(id)) {
             throw Erros.conflito("O usuario fornece mercadorias e nao pode ser excluido");
         }
+        if (usuario.getPerfis().contains(PerfilUsuario.ADMINISTRADOR)) exigirOutroAdministrador();
         veiculos.deleteAll(veiculos.findByProprietarioId(id));
         for (Empresa empresa : empresas.associadasAoUsuario(id)) {
             empresa.getUsuarios().remove(usuario);
         }
         repositorio.delete(usuario);
         repositorio.flush();
+    }
+
+    /** Impede que o sistema fique sem administrador, o que bloquearia a gestao de administradores. */
+    private void exigirOutroAdministrador() {
+        if (repositorio.contarComPerfil(PerfilUsuario.ADMINISTRADOR) <= 1) {
+            throw Erros.conflito("O sistema precisa manter pelo menos um usuario ADMINISTRADOR");
+        }
     }
 }

@@ -13,7 +13,7 @@ import com.autobots.automanager.requisicoes.CredencialRequisicao;
 
 /**
  * Credenciais de acesso dos usuarios. A senha nunca e armazenada nem devolvida em texto: guarda-se apenas o hash.
- * A autenticacao em si faz parte da futura "atualizacao de seguranca".
+ * Credenciais USUARIO_SENHA ativas sao usadas no login (POST /login), que devolve um JWT.
  */
 @Service
 @Transactional
@@ -93,6 +93,11 @@ public class CredencialServico {
             c.setCodigo(dados.getCodigo());
         }
         credencial.setInativo(Boolean.TRUE.equals(dados.getInativo()));
+    }
+
+    /** Registra a data do ultimo login bem-sucedido da credencial. */
+    public void registrarAcesso(String nomeUsuario) {
+        repositorio.porNomeUsuario(nomeUsuario).ifPresent(c -> c.setUltimoAcesso(new Date()));
     }
 
     public void excluir(long id) {

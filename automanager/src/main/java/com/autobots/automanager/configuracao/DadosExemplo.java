@@ -15,8 +15,8 @@ import com.autobots.automanager.requisicoes.*;
 import com.autobots.automanager.servicos.*;
 
 /**
- * Cadastra os dados de exemplo do enunciado (adaptados) quando o banco esta vazio.
- * Desative com automanager.dados-exemplo=false.
+ * Cadastra os dados de exemplo do enunciado (adaptados) quando o banco esta vazio, com um usuario de cada perfil
+ * para testar as permissoes. Todas as senhas de exemplo sao 123456. Desative com automanager.dados-exemplo=false.
  */
 @Component
 @ConditionalOnProperty(name = "automanager.dados-exemplo", havingValue = "true")
@@ -55,14 +55,22 @@ public class DadosExemplo implements CommandLineRunner {
                 new EnderecoRequisicao("Sao Paulo", "Sao Bernardo do Campo", "Centro", "Av. Pereira Barreto", "00", "09751-000", null),
                 List.of(new TelefoneRequisicao("011", "943218765"))));
 
-        var funcionario = usuarios.criar(new UsuarioRequisicao("Pedro Alcantara de Braganca e Bourbon", "Dom Pedro",
-                Set.of(PerfilUsuario.FUNCIONARIO),
+        var gerente = usuarios.criar(new UsuarioRequisicao("Teresa Cristina de Bourbon-Duas Sicilias", "Teresa Cristina",
+                Set.of(PerfilUsuario.GERENTE),
+                new EnderecoRequisicao("Sao Paulo", "Sao Paulo", "Jardins", "Rua Oscar Freire", "00", "01426-001", null),
+                List.of(new TelefoneRequisicao("011", "9876543210")),
+                List.of(new DocumentoRequisicao(TipoDocumento.CPF, "39053344705", hoje)),
+                List.of(new EmailRequisicao("g@g.com"))), toyota.getId());
+        credenciais.criar(gerente.getId(), new CredencialRequisicao(TipoCredencial.USUARIO_SENHA, "teresagerente", "123456", null, false));
+
+        var vendedor = usuarios.criar(new UsuarioRequisicao("Pedro Alcantara de Braganca e Bourbon", "Dom Pedro",
+                Set.of(PerfilUsuario.VENDEDOR),
                 new EnderecoRequisicao("Sao Paulo", "Sao Paulo", "Jardins", "Av. Sao Gabriel", "00", "01435-001", null),
                 List.of(new TelefoneRequisicao("011", "9854633728")),
                 List.of(new DocumentoRequisicao(TipoDocumento.CPF, "856473819229", hoje)),
                 List.of(new EmailRequisicao("a@a.com"))), toyota.getId());
-        credenciais.criar(funcionario.getId(), new CredencialRequisicao(TipoCredencial.USUARIO_SENHA, "dompedrofuncionario", "123456", null, false));
-        credenciais.criar(funcionario.getId(), new CredencialRequisicao(TipoCredencial.CODIGO_BARRA, null, null, 7891234567895L, false));
+        credenciais.criar(vendedor.getId(), new CredencialRequisicao(TipoCredencial.USUARIO_SENHA, "dompedrovendedor", "123456", null, false));
+        credenciais.criar(vendedor.getId(), new CredencialRequisicao(TipoCredencial.CODIGO_BARRA, null, null, 7891234567895L, false));
 
         var fornecedor = usuarios.criar(new UsuarioRequisicao("Componentes varejo de partes automotivas ltda",
                 "Loja do carro, vendas de componentes automotivos", Set.of(PerfilUsuario.FORNECEDOR),
@@ -88,10 +96,10 @@ public class DadosExemplo implements CommandLineRunner {
         var balanceamento = servicos.criar(toyota.getId(), new ServicoRequisicao("Balanceamento de rodas", "Balanceamento das rodas do carro", new BigDecimal("30.00")));
         servicos.criar(volkswagen.getId(), new ServicoRequisicao("Revisao de 10.000 km", "Troca de oleo, filtros e inspecao", new BigDecimal("450.00")));
 
-        vendas.criar(toyota.getId(), new VendaRequisicao("1234698745", cliente.getId(), funcionario.getId(), veiculo.getId(),
+        vendas.criar(toyota.getId(), new VendaRequisicao("1234698745", cliente.getId(), vendedor.getId(), veiculo.getId(),
                 Set.of(roda.getId()), Set.of(troca.getId(), alinhamento.getId())));
-        vendas.criar(toyota.getId(), new VendaRequisicao("1234698749", cliente.getId(), funcionario.getId(), veiculo.getId(),
+        vendas.criar(toyota.getId(), new VendaRequisicao("1234698749", cliente.getId(), vendedor.getId(), veiculo.getId(),
                 Set.of(roda.getId()), Set.of(balanceamento.getId(), alinhamento.getId())));
-        LOG.info("Dados de exemplo cadastrados: 2 empresas, 3 usuarios, 1 veiculo, 1 mercadoria, 4 servicos e 2 vendas");
+        LOG.info("Dados de exemplo cadastrados: 2 empresas, 4 usuarios (gerente, vendedor, fornecedor e cliente), 1 veiculo, 1 mercadoria, 4 servicos e 2 vendas");
     }
 }

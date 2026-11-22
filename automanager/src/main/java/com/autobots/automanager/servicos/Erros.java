@@ -16,6 +16,10 @@ public final class Erros {
         return new ResponseStatusException(HttpStatus.CONFLICT, detalhe);
     }
 
+    public static ResponseStatusException naoAutenticado() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticacao necessaria");
+    }
+
     public static ResponseStatusException invalido(String detalhe) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, detalhe);
     }

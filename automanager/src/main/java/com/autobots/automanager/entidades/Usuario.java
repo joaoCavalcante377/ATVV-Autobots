@@ -9,7 +9,7 @@ import lombok.Setter;
 import org.springframework.hateoas.server.core.Relation;
 import com.autobots.automanager.enumeracoes.PerfilUsuario;
 
-/** Pessoa ou empresa que se relaciona com a loja: cliente, funcionario ou fornecedor. */
+/** Pessoa ou empresa que se relaciona com a loja: administrador, gerente, vendedor, cliente ou fornecedor. */
 @Getter
 @Setter
 @Entity

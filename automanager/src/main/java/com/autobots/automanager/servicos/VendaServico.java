@@ -13,8 +13,8 @@ import com.autobots.automanager.repositorios.*;
 import com.autobots.automanager.requisicoes.VendaRequisicao;
 
 /**
- * Registra vendas de mercadorias e servicos. Cliente, funcionario, mercadorias e servicos devem pertencer a empresa
- * da venda, e o veiculo, quando informado, deve ser do cliente.
+ * Registra vendas de mercadorias e servicos. Cliente, funcionario (vendedor ou gerente), mercadorias e servicos devem
+ * pertencer a empresa da venda, e o veiculo, quando informado, deve ser do cliente.
  */
 @Service
 @Transactional
@@ -76,8 +76,8 @@ public class VendaServico {
         if (repositorio.existsByIdentificacaoAndIdNot(identificacao, id)) {
             throw Erros.conflito("Ja existe venda com a identificacao " + identificacao);
         }
-        Usuario cliente = empresaServico.membro(empresaId, dados.getClienteId(), PerfilUsuario.CLIENTE, "Cliente");
-        Usuario funcionario = empresaServico.membro(empresaId, dados.getFuncionarioId(), PerfilUsuario.FUNCIONARIO, "Funcionario");
+        Usuario cliente = empresaServico.membro(empresaId, dados.getClienteId(), Set.of(PerfilUsuario.CLIENTE), "Cliente");
+        Usuario funcionario = empresaServico.membro(empresaId, dados.getFuncionarioId(), PerfilUsuario.VENDEM, "Funcionario");
         Veiculo veiculo = null;
         if (dados.getVeiculoId() != null) {
             veiculo = veiculos.buscar(dados.getVeiculoId());

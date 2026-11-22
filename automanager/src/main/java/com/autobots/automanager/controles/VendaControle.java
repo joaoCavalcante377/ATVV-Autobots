@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import jakarta.validation.Valid;
 import org.springframework.hateoas.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import com.autobots.automanager.autorizacao.Acesso;
 import com.autobots.automanager.representacoes.*;
 import com.autobots.automanager.requisicoes.VendaRequisicao;
 import com.autobots.automanager.servicos.VendaServico;
@@ -13,10 +15,12 @@ import com.autobots.automanager.servicos.VendaServico;
 @RestController
 @RequestMapping("/vendas")
 public class VendaControle {
+    private final Acesso acesso;
     private final VendaServico servico;
     private final VendaRepresentacao representacao;
 
-    public VendaControle(VendaServico servico, VendaRepresentacao representacao) {
+    public VendaControle(VendaServico servico, VendaRepresentacao representacao, Acesso acesso) {
+        this.acesso = acesso;
         this.servico = servico;
         this.representacao = representacao;
     }
@@ -25,7 +29,7 @@ public class VendaControle {
     public CollectionModel<EntityModel<VendaResposta>> listar(@RequestParam(required = false) Long empresaId,
             @RequestParam(required = false) Long clienteId, @RequestParam(required = false) Long funcionarioId,
             @RequestParam(required = false) Long veiculoId) {
-        var registros = servico.listar(empresaId, clienteId, funcionarioId, veiculoId);
+        var registros = servico.listar(empresaId, clienteId, funcionarioId, veiculoId).stream().filter(acesso::podeVer).toList();
         var proprio = linkTo(methodOn(VendaControle.class).listar(empresaId, clienteId, funcionarioId, veiculoId)).withSelfRel().expand();
         var extras = new ArrayList<Link>();
         if (empresaId != null) {
@@ -38,23 +42,27 @@ public class VendaControle {
         return Colecoes.de(registros, representacao, VendaResposta.class, proprio, extras.toArray(Link[]::new));
     }
 
+    @PreAuthorize("@acesso.podeVerVenda(#id)")
     @GetMapping("/{id}")
     public EntityModel<VendaResposta> buscar(@PathVariable long id) {
         return representacao.toModel(servico.buscar(id));
     }
 
     /** Registra uma venda da empresa informada em empresaId. */
+    @PreAuthorize("@acesso.podeRegistrarVenda(#dados.funcionarioId)")
     @PostMapping(consumes = "application/json")
     public ResponseEntity<EntityModel<VendaResposta>> criarVenda(@RequestParam long empresaId, @Valid @RequestBody VendaRequisicao dados) {
         var modelo = representacao.toModel(servico.criar(empresaId, dados));
         return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
+    @PreAuthorize("@acesso.gestao()")
     @PutMapping(value = "/{id}", consumes = "application/json")
     public EntityModel<VendaResposta> atualizarVenda(@PathVariable long id, @Valid @RequestBody VendaRequisicao dados) {
         return representacao.toModel(servico.atualizar(id, dados));
     }
 
+    @PreAuthorize("@acesso.gestao()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluirVenda(@PathVariable long id) {
         servico.excluir(id);

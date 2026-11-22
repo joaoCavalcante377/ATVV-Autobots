@@ -15,6 +15,9 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
             order by u.id""")
     List<Usuario> filtrar(PerfilUsuario perfil, Long empresaId);
 
+    @Query("select count(u) from Usuario u where :perfil member of u.perfis")
+    long contarComPerfil(PerfilUsuario perfil);
+
     @Query("select u.id from Usuario u join u.telefones t where t.id = :id")
     Optional<Long> idPorTelefone(long id);
 

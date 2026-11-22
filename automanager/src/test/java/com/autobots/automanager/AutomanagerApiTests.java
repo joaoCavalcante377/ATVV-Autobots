@@ -33,6 +33,7 @@ class AutomanagerApiTests {
     @Autowired
     private PasswordEncoder codificador;
 
+    private String token;
     private long empresa;
     private long outraEmpresa;
     private long cliente;
@@ -40,7 +41,7 @@ class AutomanagerApiTests {
     private long fornecedor;
 
     private ResultActions enviar(String metodo, String url, String json) throws Exception {
-        var requisicao = request(org.springframework.http.HttpMethod.valueOf(metodo), url).accept(HAL);
+        var requisicao = request(org.springframework.http.HttpMethod.valueOf(metodo), url).accept(HAL).header("Authorization", token);
         if (json != null) requisicao.contentType(MediaType.APPLICATION_JSON).content(json);
         return mvc.perform(requisicao);
     }
@@ -56,15 +57,17 @@ class AutomanagerApiTests {
         return criar(url, "{\"nome\":\"" + nome + "\",\"perfis\":[" + perfis + "]}");
     }
 
+    /** Os cenarios desta classe rodam como administrador; as permissoes por perfil estao em SegurancaTests. */
     @BeforeEach
     void preparar() throws Exception {
+        token = SegurancaTests.login(mvc, "admin", "123456");
         empresa = criar("/empresas", """
                 {"razaoSocial":"Toyota servicos ltda","nomeFantasia":"Toyota Center",
                  "endereco":{"estado":"SP","cidade":"Sao Paulo","bairro":"Centro","rua":"Av. Sao Joao","numero":"10","codigoPostal":"01035-000"},
                  "telefones":[{"ddd":"11","numero":"986454527"}]}""");
         outraEmpresa = criar("/empresas", "{\"razaoSocial\":\"Volkswagen pecas ltda\"}");
         cliente = usuario("Ana Cliente", "\"CLIENTE\"", empresa);
-        funcionario = usuario("Bruno Funcionario", "\"FUNCIONARIO\"", empresa);
+        funcionario = usuario("Bruno Vendedor", "\"VENDEDOR\"", empresa);
         fornecedor = usuario("Carla Fornecedora", "\"FORNECEDOR\"", empresa);
     }
 
@@ -95,7 +98,7 @@ class AutomanagerApiTests {
                 .andExpect(jsonPath("$._links.vendas.href").exists())
                 .andExpect(jsonPath("$._links.endereco.href").exists());
 
-        mvc.perform(get("/empresas/" + empresa).accept(HAL_FORMS)).andExpect(status().isOk())
+        mvc.perform(get("/empresas/" + empresa).accept(HAL_FORMS).header("Authorization", token)).andExpect(status().isOk())
                 .andExpect(jsonPath("$._templates.default.method").value("PUT"))
                 .andExpect(jsonPath("$._templates.default.properties[?(@.name=='razaoSocial')].readOnly").value(everyItem(nullValue())))
                 .andExpect(jsonPath("$._templates.excluirEmpresa.method").value("DELETE"))
@@ -141,7 +144,7 @@ class AutomanagerApiTests {
         enviar("GET", "/usuarios/" + fornecedor, null).andExpect(jsonPath("$._links.mercadoriasFornecidas.href").exists());
 
         enviar("POST", "/usuarios", "{\"nome\":\"Sem perfil\",\"perfis\":[]}").andExpect(status().isBadRequest());
-        enviar("POST", "/usuarios", "{\"nome\":\"X\",\"perfis\":[\"GERENTE\"]}").andExpect(status().isBadRequest());
+        enviar("POST", "/usuarios", "{\"nome\":\"X\",\"perfis\":[\"DIRETOR\"]}").andExpect(status().isBadRequest());
         enviar("GET", "/usuarios?empresaId=999", null).andExpect(status().isNotFound());
         enviar("PUT", "/usuarios/" + cliente, "{\"nome\":\"Ana Souza\",\"perfis\":[\"CLIENTE\",\"FORNECEDOR\"]}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.perfis", hasSize(2)));
@@ -150,7 +153,7 @@ class AutomanagerApiTests {
     @Test
     void cadastroCompletoDeUsuarioEDadosAssociados() throws Exception {
         long id = criar("/usuarios", """
-                {"nome":"Dom Pedro","nomeSocial":"Pedro","perfis":["CLIENTE","FUNCIONARIO"],
+                {"nome":"Dom Pedro","nomeSocial":"Pedro","perfis":["CLIENTE","VENDEDOR"],
                  "endereco":{"estado":"SP","cidade":"Santos","bairro":"Centro","rua":"Rua A","numero":"1","codigoPostal":"11000-000"},
                  "telefones":[{"ddd":"13","numero":"999999999"}],
                  "documentos":[{"tipo":"CPF","numero":"12345678900","dataEmissao":"2020-01-10"}],
@@ -179,7 +182,7 @@ class AutomanagerApiTests {
                 "{\"estado\":\"SP\",\"cidade\":\"Campinas\",\"bairro\":\"Centro\",\"rua\":\"Rua B\",\"numero\":\"2\",\"codigoPostal\":\"13000-000\"}");
         enviar("GET", "/usuarios/" + cliente, null).andExpect(jsonPath("$._links.endereco.href").value(endsWith("/enderecos/" + endereco)));
         enviar("DELETE", "/enderecos/" + endereco, null).andExpect(status().isNoContent());
-        mvc.perform(get("/usuarios/" + cliente).accept(HAL_FORMS))
+        mvc.perform(get("/usuarios/" + cliente).accept(HAL_FORMS).header("Authorization", token))
                 .andExpect(jsonPath("$._links.enderecos.href").value(endsWith("/enderecos?usuarioId=" + cliente)))
                 .andExpect(jsonPath("$._templates.criarEndereco.method").value("POST"));
 
@@ -318,7 +321,7 @@ class AutomanagerApiTests {
         enviar("GET", "/vendas?clienteId=" + cliente, null).andExpect(jsonPath("$._embedded.vendas", hasSize(2)));
         enviar("GET", "/vendas?veiculoId=" + veiculo, null).andExpect(jsonPath("$._embedded.vendas", hasSize(1)));
         enviar("GET", "/vendas?empresaId=" + outraEmpresa, null).andExpect(jsonPath("$._embedded.vendas").doesNotExist());
-        mvc.perform(get("/vendas?empresaId=" + empresa).accept(HAL_FORMS))
+        mvc.perform(get("/vendas?empresaId=" + empresa).accept(HAL_FORMS).header("Authorization", token))
                 .andExpect(jsonPath("$._templates.default.method").value("POST"))
                 .andExpect(jsonPath("$._templates.default.properties[*].name", hasItems("clienteId", "funcionarioId", "mercadoriaIds")));
 
@@ -376,8 +379,8 @@ class AutomanagerApiTests {
         enviar("GET", "/usuarios/999", null).andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.detail").value("Usuario nao encontrado"));
-        mvc.perform(post("/empresas").contentType(MediaType.TEXT_PLAIN).content("x")).andExpect(status().isUnsupportedMediaType());
-        mvc.perform(patch("/empresas/" + empresa)).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/empresas").header("Authorization", token).contentType(MediaType.TEXT_PLAIN).content("x")).andExpect(status().isUnsupportedMediaType());
+        mvc.perform(patch("/empresas/" + empresa).header("Authorization", token)).andExpect(status().isMethodNotAllowed());
         enviar("POST", "/empresas", "{nao e json").andExpect(status().isBadRequest());
         enviar("GET", "/vendas?empresaId=abc", null).andExpect(status().isBadRequest());
     }
