@@ -56,7 +56,8 @@ public class Autenticador extends UsernamePasswordAuthenticationFilter {
     protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
             Authentication autenticacao) throws IOException {
         UserDetailsImpl usuario = (UserDetailsImpl) autenticacao.getPrincipal();
-        ProvedorJwt.Token token = provedorJwt.proverJwt(usuario.getUsername());
+        ProvedorJwt.Token token = provedorJwt.proverJwt(usuario.getUsername(), usuario.getUsuarioId(),
+                usuario.getPerfis().stream().map(Enum::name).toList());
         credenciais.registrarAcesso(usuario.getUsername());
         response.setStatus(HttpStatus.OK.value());
         response.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token.jwt());

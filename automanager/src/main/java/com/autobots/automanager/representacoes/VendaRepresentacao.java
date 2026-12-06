@@ -17,7 +17,7 @@ public class VendaRepresentacao implements RepresentationModelAssembler<Venda, E
                 linkTo(controle.buscar(id)).withSelfRel().expand()
                         .andAffordance(afford(controle.atualizarVenda(id, null)))
                         .andAffordance(afford(controle.excluirVenda(id))),
-                linkTo(controle.listar(null, null, null, null)).withRel("vendas").expand(),
+                linkTo(controle.listar(null, null, null, null, null, null)).withRel("vendas").expand(),
                 Ligacoes.empresa(venda.getEmpresa().getId(), "empresa"),
                 Ligacoes.usuario(venda.getCliente().getId(), "cliente"),
                 Ligacoes.usuario(venda.getFuncionario().getId(), "funcionario"), Ligacoes.inicio());

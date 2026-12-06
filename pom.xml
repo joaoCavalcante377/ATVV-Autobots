@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- Agregador: compila e testa o automanager e todos os micro-servicos com um unico comando (mvnw verify). -->
+	<groupId>com.autobots</groupId>
+	<artifactId>atvv-autobots</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>atvv-autobots</name>
+	<description>Automanager e micro-servicos de consulta das lojas</description>
+	<modules>
+		<module>automanager</module>
+		<module>microservicos/comum</module>
+		<module>microservicos/api-clientes</module>
+		<module>microservicos/api-funcionarios</module>
+		<module>microservicos/api-catalogo</module>
+		<module>microservicos/api-vendas</module>
+		<module>microservicos/api-veiculos</module>
+	</modules>
+</project>

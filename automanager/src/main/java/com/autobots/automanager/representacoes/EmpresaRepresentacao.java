@@ -26,7 +26,7 @@ public class EmpresaRepresentacao implements RepresentationModelAssembler<Empres
                         .andAffordance(afford(methodOn(MercadoriaControle.class).criarMercadoria(id, null))),
                 linkTo(methodOn(ServicoControle.class).listar(id)).withRel("servicos").expand()
                         .andAffordance(afford(methodOn(ServicoControle.class).criarServico(id, null))),
-                linkTo(methodOn(VendaControle.class).listar(id, null, null, null)).withRel("vendas").expand()
+                linkTo(methodOn(VendaControle.class).listar(id, null, null, null, null, null)).withRel("vendas").expand()
                         .andAffordance(afford(methodOn(VendaControle.class).criarVenda(id, null))),
                 Ligacoes.inicio());
         if (empresa.getEndereco() == null) {

@@ -19,7 +19,7 @@ public class VeiculoRepresentacao implements RepresentationModelAssembler<Veicul
                         .andAffordance(afford(controle.excluirVeiculo(id))),
                 linkTo(controle.listar(null)).withRel("veiculos").expand(),
                 Ligacoes.usuario(veiculo.getProprietario().getId(), "proprietario"),
-                linkTo(methodOn(VendaControle.class).listar(null, null, null, id)).withRel("vendas").expand(),
+                linkTo(methodOn(VendaControle.class).listar(null, null, null, id, null, null)).withRel("vendas").expand(),
                 Ligacoes.inicio());
     }
 }

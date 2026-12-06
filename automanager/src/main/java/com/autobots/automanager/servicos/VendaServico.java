@@ -1,5 +1,7 @@
 package com.autobots.automanager.servicos;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -38,11 +40,23 @@ public class VendaServico {
 
     @Transactional(readOnly = true)
     public List<Venda> listar(Long empresaId, Long clienteId, Long funcionarioId, Long veiculoId) {
+        return listar(empresaId, clienteId, funcionarioId, veiculoId, null, null);
+    }
+
+    /** Filtra tambem pelo periodo: inicio e fim sao datas inclusivas no fuso da aplicacao. */
+    @Transactional(readOnly = true)
+    public List<Venda> listar(Long empresaId, Long clienteId, Long funcionarioId, Long veiculoId, LocalDate inicio, LocalDate fim) {
+        if (inicio != null && fim != null && inicio.isAfter(fim)) {
+            throw Erros.invalido("O inicio do periodo precisa ser anterior ou igual ao fim");
+        }
         if (empresaId != null) empresaServico.buscar(empresaId);
         if (clienteId != null) usuarios.buscar(clienteId);
         if (funcionarioId != null) usuarios.buscar(funcionarioId);
         if (veiculoId != null) veiculos.buscar(veiculoId);
-        return repositorio.filtrar(empresaId, clienteId, funcionarioId, veiculoId);
+        ZoneId fuso = ZoneId.systemDefault(); // configurado em configuracao/FusoHorario
+        Date desde = inicio == null ? null : Date.from(inicio.atStartOfDay(fuso).toInstant());
+        Date antes = fim == null ? null : Date.from(fim.plusDays(1).atStartOfDay(fuso).toInstant());
+        return repositorio.filtrar(empresaId, clienteId, funcionarioId, veiculoId, desde, antes);
     }
 
     @Transactional(readOnly = true)

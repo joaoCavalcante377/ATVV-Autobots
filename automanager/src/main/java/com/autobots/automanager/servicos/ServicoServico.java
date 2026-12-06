@@ -1,5 +1,6 @@
 package com.autobots.automanager.servicos;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ public class ServicoServico {
     public Servico criar(long empresaId, ServicoRequisicao dados) {
         Servico servico = new Servico();
         servico.setEmpresa(empresaServico.buscar(empresaId));
+        servico.setCadastro(new Date());
         return repositorio.saveAndFlush(aplicar(servico, dados));
     }
 

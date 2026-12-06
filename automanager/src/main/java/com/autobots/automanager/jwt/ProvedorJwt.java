@@ -4,7 +4,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Collection;
 import java.util.Date;
+import java.util.List;
 import javax.crypto.SecretKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,9 +54,14 @@ public class ProvedorJwt {
     public record Token(String jwt, Date expiracao) {
     }
 
-    public Token proverJwt(String nomeUsuario) {
+    public Token proverJwt(String nomeUsuario, Long usuarioId, Collection<String> perfis) {
         GeradorJwt gerador = new GeradorJwt(chave, duracao);
-        return new Token(gerador.gerarJwt(nomeUsuario), gerador.getExpiracao());
+        return new Token(gerador.gerarJwt(nomeUsuario, usuarioId, perfis), gerador.getExpiracao());
+    }
+
+    /** Token sem ID nem perfis, usado nos testes. */
+    public Token proverJwt(String nomeUsuario) {
+        return proverJwt(nomeUsuario, null, List.of());
     }
 
     public boolean validarJwt(String jwt) {

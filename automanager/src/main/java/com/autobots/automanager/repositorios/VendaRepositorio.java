@@ -1,5 +1,6 @@
 package com.autobots.automanager.repositorios;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,8 +13,10 @@ public interface VendaRepositorio extends JpaRepository<Venda, Long> {
               and (:clienteId is null or v.cliente.id = :clienteId)
               and (:funcionarioId is null or v.funcionario.id = :funcionarioId)
               and (:veiculoId is null or v.veiculo.id = :veiculoId)
+              and (cast(:desde as timestamp) is null or v.cadastro >= :desde)
+              and (cast(:antes as timestamp) is null or v.cadastro < :antes)
             order by v.id""")
-    List<Venda> filtrar(Long empresaId, Long clienteId, Long funcionarioId, Long veiculoId);
+    List<Venda> filtrar(Long empresaId, Long clienteId, Long funcionarioId, Long veiculoId, Date desde, Date antes);
 
     boolean existsByIdentificacaoAndIdNot(String identificacao, long id);
 
